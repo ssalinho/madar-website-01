@@ -1,0 +1,19 @@
+const menuButton=document.querySelector('.menu-btn');
+const nav=document.querySelector('.nav nav');
+menuButton.addEventListener('click',()=>{const open=nav.classList.toggle('open');menuButton.setAttribute('aria-expanded',String(open));menuButton.textContent=open?'×':'☰'});
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menuButton.textContent='☰';menuButton.setAttribute('aria-expanded','false')}));
+const filters=document.querySelectorAll('.filter');
+const projects=[...document.querySelectorAll('.project')];
+projects.forEach(project=>project.dataset.search=project.textContent.toLowerCase());
+window.addEventListener('madar-language',()=>{projects.forEach(project=>project.dataset.search+=' '+project.textContent.toLowerCase());applyProjectFilters()});
+let selectedCategory='all';
+function applyProjectFilters(){const query=document.querySelector('#project-search').value.trim().toLowerCase();const sector=document.querySelector('#project-sector').value;const category=selectedCategory==='all'?sector:selectedCategory;projects.forEach(project=>{const text=(project.dataset.search+' '+project.textContent).toLowerCase();const categoryMatch=category==='all'||project.dataset.category===category;const textMatch=!query||text.includes(query);project.classList.toggle('hide',!categoryMatch||!textMatch)});const count=projects.filter(project=>!project.classList.contains('hide')).length;const result=document.querySelector('#project-results');if(result)result.textContent=document.documentElement.lang==='ar'?(count?`${count} مشاريع معروضة`:'لا توجد نتائج مطابقة. جرّب بحثاً آخر أو اختر جميع القطاعات.'):(count?`${count} projects shown`:'No matching projects. Try another search or select all sectors.');}
+filters.forEach(button=>button.addEventListener('click',()=>{filters.forEach(f=>f.classList.remove('active'));button.classList.add('active');selectedCategory=button.dataset.filter;document.querySelector('#project-sector').value=selectedCategory;applyProjectFilters()}));
+document.querySelector('#find-projects').addEventListener('click',()=>{applyProjectFilters();document.querySelector('.partner-project-grid')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
+document.querySelector('#project-search').addEventListener('input',applyProjectFilters);
+document.querySelector('#project-sector').addEventListener('change',event=>{selectedCategory=event.target.value;filters.forEach(button=>button.classList.toggle('active',button.dataset.filter===selectedCategory));applyProjectFilters()});
+const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('in');observer.unobserve(entry.target)}}),{threshold:.12});
+document.querySelectorAll('.section-pad .wrap,.project,.sector-item,form').forEach(el=>{el.classList.add('reveal');observer.observe(el)});
+document.querySelectorAll('.sector-item').forEach(item=>item.addEventListener('click',()=>{document.querySelectorAll('.sector-item').forEach(el=>el.classList.remove('active'));item.classList.add('active')}));
+const alignmentOrbit=document.querySelector('.alignment-orbit');
+if(alignmentOrbit&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){alignmentOrbit.addEventListener('pointermove',event=>{const bounds=alignmentOrbit.getBoundingClientRect();const x=(event.clientX-bounds.left)/bounds.width-.5;const y=(event.clientY-bounds.top)/bounds.height-.5;alignmentOrbit.style.setProperty('--scene-tilt-x',`${x*5}deg`);alignmentOrbit.style.setProperty('--scene-tilt-y',`${-y*4}deg`)});alignmentOrbit.addEventListener('pointerleave',()=>{alignmentOrbit.style.setProperty('--scene-tilt-x','0deg');alignmentOrbit.style.setProperty('--scene-tilt-y','0deg')})}
